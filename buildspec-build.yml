@@ -5,25 +5,23 @@ phases:
     runtime-versions:
       nodejs: 22
     commands:
-      - echo "Installing frontend dependencies..."
-      - cd frontend
+      - echo "Installing CRAVE dependencies..."
+      - cd "$CODEBUILD_SRC_DIR/frontend"
       - npm ci
 
   pre_build:
     commands:
-      - echo "Preparing CRAVE staging build..."
+      - echo "Preparing staging build..."
       - export VITE_APP_ENV=STAGING
       - export VITE_APP_VERSION=1.0.0
-      - export VITE_COMMIT_SHA=${CODEBUILD_RESOLVED_SOURCE_VERSION:-unknown}
+      - export VITE_COMMIT_SHA="${CODEBUILD_RESOLVED_SOURCE_VERSION:-unknown}"
 
   build:
+    on-failure: ABORT
     commands:
-      - echo "Building CRAVE website..."
+      - echo "Building CRAVE..."
       - npm run build
-
-  post_build:
-    commands:
-      - echo "CRAVE build completed successfully."
+      - test -f "$CODEBUILD_SRC_DIR/frontend/dist/index.html"
 
 artifacts:
   base-directory: frontend/dist

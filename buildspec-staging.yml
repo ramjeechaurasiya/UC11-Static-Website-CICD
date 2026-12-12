@@ -10,20 +10,17 @@ phases:
     runtime-versions:
       nodejs: 22
     commands:
-      - echo "Preparing Cloudflare Pages deployment..."
+      - echo "Installing Cloudflare Wrangler..."
       - npm install --global wrangler
 
   pre_build:
     commands:
-      - echo "Checking staging build artifact..."
+      - echo "Verifying compiled staging artifact..."
       - test -n "$CODEBUILD_SRC_DIR_BuildArtifact"
       - test -f "$CODEBUILD_SRC_DIR_BuildArtifact/index.html"
 
   build:
+    on-failure: ABORT
     commands:
-      - echo "Deploying CRAVE to Cloudflare Staging..."
+      - echo "Deploying to Cloudflare Staging..."
       - wrangler pages deploy "$CODEBUILD_SRC_DIR_BuildArtifact" --project-name=uc11-crave-staging --branch=main
-
-  post_build:
-    commands:
-      - echo "Staging deployment completed."
