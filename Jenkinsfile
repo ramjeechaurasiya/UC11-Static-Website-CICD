@@ -7,6 +7,10 @@ pipeline {
         timeout(time: 45, unit: 'MINUTES')
     }
 
+    triggers {
+        pollSCM('H/1 * * * *')
+    }
+
     environment {
         AWS_DEFAULT_REGION = 'ap-south-1'
         VITE_APP_VERSION = '1.0.0'
@@ -106,3 +110,4 @@ pipeline {
         }
     }
 }
+
