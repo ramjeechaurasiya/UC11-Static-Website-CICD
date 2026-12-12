@@ -1,3 +1,4 @@
+
 data "aws_iam_policy_document" "codebuild_trust" {
   statement {
     effect  = "Allow"
@@ -16,6 +17,8 @@ resource "aws_iam_role" "codebuild" {
 }
 
 data "aws_iam_policy_document" "codebuild_permissions" {
+
+  # CloudWatch Logs
   statement {
     sid = "CloudWatchLogs"
 
@@ -31,6 +34,7 @@ data "aws_iam_policy_document" "codebuild_permissions" {
     ]
   }
 
+  # Pipeline Artifact Bucket
   statement {
     sid = "PipelineArtifactsList"
 
@@ -58,6 +62,7 @@ data "aws_iam_policy_document" "codebuild_permissions" {
     ]
   }
 
+  # Cloudflare Credentials from SSM Parameter Store
   statement {
     sid = "ReadCloudflareParameters"
 
@@ -68,6 +73,37 @@ data "aws_iam_policy_document" "codebuild_permissions" {
     resources = [
       "arn:aws:ssm:ap-south-1:542701343980:parameter/uc11/cloudflare/api-token",
       "arn:aws:ssm:ap-south-1:542701343980:parameter/uc11/cloudflare/account-id"
+    ]
+  }
+
+  # Staging and Production S3 Bucket Permissions
+  statement {
+    sid = "WebsiteBucketsList"
+
+    actions = [
+      "s3:ListBucket",
+      "s3:GetBucketLocation"
+    ]
+
+    resources = [
+      "arn:aws:s3:::uc11-crave-staging-542701343980",
+      "arn:aws:s3:::uc11-crave-production-542701343980"
+    ]
+  }
+
+  # Website Upload, Read and Delete Permissions
+  statement {
+    sid = "WebsiteObjectsDeployment"
+
+    actions = [
+      "s3:GetObject",
+      "s3:PutObject",
+      "s3:DeleteObject"
+    ]
+
+    resources = [
+      "arn:aws:s3:::uc11-crave-staging-542701343980/*",
+      "arn:aws:s3:::uc11-crave-production-542701343980/*"
     ]
   }
 }

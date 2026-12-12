@@ -1,3 +1,4 @@
+
 version: 0.2
 
 env:
@@ -24,3 +25,5 @@ phases:
     commands:
       - echo "Deploying to Cloudflare Staging..."
       - wrangler pages deploy "$CODEBUILD_SRC_DIR_BuildArtifact" --project-name=uc11-crave-staging --branch=main
+      - echo "Syncing Department Website to S3 Staging..."
+      - aws s3 sync "$CODEBUILD_SRC_DIR_BuildArtifact/" "s3://uc11-crave-staging-542701343980/" --delete --region ap-south-1

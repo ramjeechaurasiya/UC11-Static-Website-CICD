@@ -1,3 +1,4 @@
+
 version: 0.2
 
 env:
@@ -30,3 +31,5 @@ phases:
       - test -f dist/index.html
       - echo "Deploying approved production release..."
       - wrangler pages deploy dist --project-name=uc11-crave-production --branch=main
+      - echo "Syncing Department Website to S3 Production..."
+      - aws s3 sync dist/ "s3://uc11-crave-production-542701343980/" --delete --region ap-south-1
