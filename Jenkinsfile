@@ -4,11 +4,11 @@ pipeline {
     options {
         timestamps()
         disableConcurrentBuilds()
+        timeout(time: 45, unit: 'MINUTES')
     }
 
     environment {
         AWS_DEFAULT_REGION = 'ap-south-1'
-        VITE_APP_ENV = 'STAGING'
         VITE_APP_VERSION = '1.0.0'
     }
 
@@ -29,14 +29,16 @@ pipeline {
             }
         }
 
-        stage('Build CRAVE') {
+        stage('Build Staging') {
             steps {
                 dir('frontend') {
-                    sh '''
-                        export VITE_COMMIT_SHA=$(git rev-parse --short HEAD)
-                        npm run build
-                        test -f dist/index.html
-                    '''
+                    withEnv(['VITE_APP_ENV=STAGING']) {
+                        sh '''
+                            export VITE_COMMIT_SHA=$(git rev-parse --short HEAD)
+                            npm run build
+                            test -f dist/index.html
+                        '''
+                    }
                 }
             }
         }
@@ -52,14 +54,55 @@ pipeline {
                 }
             }
         }
+
+        stage('Manual Approval') {
+            steps {
+                timeout(time: 30, unit: 'MINUTES') {
+                    input(
+                        message: 'Staging verified. Deploy CRAVE to Production?',
+                        ok: 'Approve Production',
+                        submitter: 'uc11admin'
+                    )
+                }
+            }
+        }
+
+        stage('Build Production') {
+            steps {
+                dir('frontend') {
+                    withEnv(['VITE_APP_ENV=PRODUCTION']) {
+                        sh '''
+                            export VITE_COMMIT_SHA=$(git rev-parse --short HEAD)
+                            npm run build
+                            test -f dist/index.html
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Deploy to S3 Production') {
+            steps {
+                dir('frontend') {
+                    sh '''
+                        aws s3 sync dist/ s3://uc11-crave-production-542701343980/ \
+                          --region ap-south-1 \
+                          --delete
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'CRAVE staging build and deployment succeeded.'
+            echo 'CRAVE staging and production deployment completed successfully.'
         }
         failure {
-            echo 'Pipeline failed. Check Jenkins console output.'
+            echo 'Pipeline failed. Check the Jenkins console output.'
+        }
+        aborted {
+            echo 'Pipeline aborted or production approval not granted.'
         }
     }
 }
