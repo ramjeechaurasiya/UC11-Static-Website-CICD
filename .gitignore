@@ -23,3 +23,26 @@ dist/
 .DS_Store
 Thumbs.db
 docs/react-starter-backup/
+
+
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+budget-state-backup.json
+
+
+@"
+
+# Terraform state backups and sensitive local files
+**/*state-backup*.json
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfvars
+**/*.tfvars.json
+**/delete-versions.json
+"@ | Add-Content .gitignore
+
+
+# cfut_m4XHF7i0Ca4qClvr5ZX4x9GiuOSmSsTKy9z7rk5e56f7fc1b

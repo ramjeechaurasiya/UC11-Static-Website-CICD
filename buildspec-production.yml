@@ -1,0 +1,32 @@
+version: 0.2
+
+env:
+  parameter-store:
+    CLOUDFLARE_API_TOKEN: /uc11/cloudflare/api-token
+    CLOUDFLARE_ACCOUNT_ID: /uc11/cloudflare/account-id
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+    commands:
+      - echo "Installing production dependencies..."
+      - npm install --global wrangler
+      - cd frontend
+      - npm ci
+
+  pre_build:
+    commands:
+      - echo "Preparing production environment..."
+      - export VITE_APP_ENV=PRODUCTION
+      - export VITE_APP_VERSION=1.0.0
+      - export VITE_COMMIT_SHA=${CODEBUILD_RESOLVED_SOURCE_VERSION:-unknown}
+
+  build:
+    on-failure: ABORT
+    commands:
+      - echo "Building CRAVE production website..."
+      - npm run build
+      - test -f dist/index.html
+      - echo "Deploying approved production release..."
+      - wrangler pages deploy dist --project-name=uc11-crave-production --branch=main

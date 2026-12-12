@@ -1,0 +1,31 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+    commands:
+      - echo "Installing frontend dependencies..."
+      - cd frontend
+      - npm ci
+
+  pre_build:
+    commands:
+      - echo "Preparing CRAVE staging build..."
+      - export VITE_APP_ENV=STAGING
+      - export VITE_APP_VERSION=1.0.0
+      - export VITE_COMMIT_SHA=${CODEBUILD_RESOLVED_SOURCE_VERSION:-unknown}
+
+  build:
+    commands:
+      - echo "Building CRAVE website..."
+      - npm run build
+
+  post_build:
+    commands:
+      - echo "CRAVE build completed successfully."
+
+artifacts:
+  base-directory: frontend/dist
+  files:
+    - '**/*'
