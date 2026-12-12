@@ -1,13 +1,345 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Crave | Good Food, Good Mood</title>
+
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+
+    <!-- Announcement -->
+
+    <div class="announcement">
+        ✳ GOOD FOOD. GOOD MOOD. — Get 20% OFF with code
+        <button data-action="coupon">CRAVE20 ↗</button>
+    </div>
+
+    <!-- Navigation Bar -->
+
+    <header class="header">
+        <nav class="nav wrap">
+
+            <a href="#home" class="logo">crave<span>.</span></a>
+
+            <button class="location" data-action="location">
+                <span class="pin">📍</span>
+                <span>
+                    <small>DELIVERING TO</small>
+                    <strong id="locationName">Agra, India</strong>
+                </span>
+            </button>
+
+            <div class="desktop-nav">
+                <a class="nav-link active" href="#home">Discover</a>
+                <a class="nav-link" href="#restaurants">Restaurants</a>
+                <button class="nav-link" data-action="offers">Offers</button>
+            </div>
+
+            <div class="nav-actions">
+
+                <button class="icon-btn" data-action="favorites" aria-label="Favourites">
+                    ♡
+                </button>
+
+                <button class="icon-btn" data-action="profile" aria-label="Profile">
+                    ♙
+                </button>
+
+                <button class="cart-button" data-action="cart">
+                    Bag <span id="cartCount">0</span>
+                </button>
+
+            </div>
+
+        </nav>
+    </header>
+
+    <main id="home" class="wrap">
+
+        <!-- Hero Section -->
+
+        <section class="hero">
+
+            <div class="hero-copy">
+
+                <div class="eyebrow">
+                    <span class="status-dot"></span> THE GOOD FOOD CLUB
+                </div>
+
+                <h1>
+                    Life tastes<br> better <em>with</em><br>
+                    <span>a little crave.</span>
+                </h1>
+
+                <p>
+                    From your favourite local kitchens to your doorstep. Big flavours, little wait, and every reason to treat yourself.
+                </p>
+
+                <form class="search-bar" id="searchForm">
+
+                    <span class="search-icon">⌕</span>
+
+                    <input type="search" id="search" placeholder="What are you craving today?" autocomplete="off" aria-label="Search food">
+
+                    <button type="submit">
+                        Find food ↗
+                    </button>
+
+                </form>
+
+                <div class="quick-search">
+                    <span>Popular:</span>
+                    <button data-query="Pizza">Pizza</button>
+                    <button data-query="Biryani">Biryani</button>
+                    <button data-query="Burger">Burger</button>
+                </div>
+
+                <div class="trust">
+                    <span><b>⚡</b> Fast delivery</span>
+                    <span><b>✳</b> Handpicked kitchens</span>
+                    <span><b>♡</b> Made for foodies</span>
+                </div>
+
+            </div>
+
+            <div class="hero-art">
+
+                <div class="hero-art-top">
+                    <span>THE DAILY SPECIAL</span>
+                    <span id="slideNumber">01 / 08</span>
+                </div>
+
+                <div class="orbit orbit-one"></div>
+                <div class="orbit orbit-two"></div>
+
+                <span class="sparkle sparkle-one">✳</span>
+                <span class="sparkle sparkle-two">✦</span>
+
+                <div id="heroImage" class="hero-image"></div>
+
+                <div class="hero-sticker">
+                    <span>FRESH &amp; TASTY</span>
+                    <b>100%</b>
+                    <span>GOOD MOOD</span>
+                </div>
+
+                <div class="hero-art-bottom">
+
+                    <div>
+                        <small>ON THE MENU TODAY</small>
+                        <h2 id="heroDish">The good slice.</h2>
+                        <p id="heroSub">
+                            A little cheesy. A lot irresistible.
+                        </p>
+                    </div>
+
+                    <button class="round-arrow" data-action="featured" aria-label="Explore featured food">
+                        ↗
+                    </button>
+
+                </div>
+
+                <div class="hero-dots" id="heroDots"></div>
+
+            </div>
+
+        </section>
+
+        <!-- Food Categories -->
+
+        <section class="section">
+
+            <div class="section-title">
+
+                <div>
+                    <div class="eyebrow">✳ THE CRAVING INDEX</div>
+                    <h2>What's your <em>mood?</em></h2>
+                </div>
+
+                <p>One mood. Endless possibilities.</p>
+
+            </div>
+
+            <div id="activeSearch"></div>
+            <div class="category-list" id="categoryList"></div>
+
+        </section>
+
+        <!-- Special Offer -->
+
+        <section class="offer-strip">
+
+            <div class="offer-symbol">✳</div>
+
+            <div class="offer-content">
+                <small>A LITTLE TREAT FROM US</small>
+                <h2>Good food. Better deals.</h2>
+                <p>Get 20% off your order, up to ₹100.</p>
+            </div>
+
+            <button class="coupon" data-action="coupon">
+                <small>USE CODE</small>
+                <strong>CRAVE20</strong>
+            </button>
+
+        </section>
+
+        <!-- Restaurants -->
+
+        <section class="section" id="restaurants">
+
+            <div class="section-title">
+
+                <div>
+                    <div class="eyebrow">
+                        ✳ THE NEIGHBOURHOOD EDIT
+                    </div>
+
+                    <h2>Local legends<span>.</span></h2>
+
+                    <p>
+                        Handpicked spots that make everyday meals extraordinary.
+                    </p>
+                </div>
+
+                <span class="results-counter" id="resultsCount"></span>
+
+            </div>
+
+            <div class="filter-bar">
+
+                <div class="filters">
+
+                    <button class="chip active" data-filter="all">
+                        All restaurants
+                    </button>
+
+                    <button class="chip" data-filter="fast">
+                        ⚡ Under 30 min
+                    </button>
+
+                    <button class="chip" data-filter="rating">
+                        ★ Top rated
+                    </button>
+
+                    <button class="chip" data-filter="veg">
+                        🟢 Pure veg
+                    </button>
+
+                    <button class="chip" data-filter="offers">
+                        % Offers
+                    </button>
+
+                </div>
+
+                <select id="sort" aria-label="Sort restaurants">
+                    <option value="default">Recommended</option>
+                    <option value="rating">Highest rated</option>
+                    <option value="fast">Fastest delivery</option>
+                    <option value="low">Price: Low to high</option>
+                    <option value="high">Price: High to low</option>
+                </select>
+
+            </div>
+
+            <div class="restaurant-grid" id="restaurantGrid"></div>
+
+        </section>
+
+        <!-- Bottom Banner -->
+
+        <section class="bottom-cta">
+
+            <div>
+                <div class="eyebrow">✳ GOOD FOOD. GOOD LIFE.</div>
+                <h2>Stay hungry.<br><em>Stay curious.</em></h2>
+                <p>Something delicious is always around the corner.</p>
+            </div>
+
+            <a href="#home" class="outline-light">
+                Explore more ↑
+            </a>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+
+    <footer class="footer wrap">
+
+        <div>
+            <a href="#home" class="logo">crave<span>.</span></a>
+            <p>Good food. Good mood. Every day.</p>
+        </div>
+
+        <div class="footer-links">
+            <button data-action="about">Our story</button>
+            <button data-action="help">Help & support</button>
+            <button data-action="orders">Your orders</button>
+        </div>
+
+        <small>© 2026 Crave. All rights reserved.</small>
+
+    </footer>
+
+    <!-- Mobile Navigation -->
+
+    <nav class="mobile-nav">
+
+        <a href="#home">
+            <span>⌂</span> Explore
+        </a>
+
+        <button data-action="search">
+            <span>⌕</span>
+            Search
+        </button>
+
+        <button data-action="favorites">
+            <span>♡</span>
+            Saved
+        </button>
+
+        <button data-action="profile">
+            <span>♙</span>
+            Account
+        </button>
+
+    </nav>
+
+    <!-- Floating Shopping Cart -->
+
+    <button class="floating-cart" id="floatingCart" data-action="cart" hidden>
+
+        <span>
+            <span id="floatingQty"></span>
+            <strong id="floatingTotal"></strong>
+        </span>
+        <strong>View bag ↗</strong>
+
+    </button>
+
+    <!-- Dialog for Menu, Cart, Checkout and Account -->
+
+    <div id="overlay" class="overlay" hidden></div>
+
+    <div id="panel" class="panel" hidden>
+        <div id="panelContent"></div>
+    </div>
+
+    <!-- Notifications -->
+
+    <div id="toast" class="toast" role="status"></div>
+
+    <!-- JavaScript Connection -->
+
+  <script type="module" src="./script.js"></script>
+</body>
+
 </html>
