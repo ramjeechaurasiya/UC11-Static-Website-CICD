@@ -1,367 +1,113 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Crave | Good Food, Good Mood</title>
-
-    <link rel="stylesheet" href="./style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#313d30">
+  <meta name="description" content="CRAVE — Department of Information Technology. Explore academics, faculty expertise, research, laboratories, student opportunities and department updates.">
+  <title>CRAVE | Department of Information Technology</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
 </head>
-
 <body>
-
-    <!-- Announcement -->
-
-    <div class="announcement">
-        ✳ GOOD FOOD. GOOD MOOD. — Get 20% OFF with code
-        <button data-action="coupon">CRAVE20 ↗</button>
-    </div>
-
-    <!-- Navigation Bar -->
-
-    <header class="header">
-        <nav class="nav wrap">
-
-            <a href="#home" class="logo">crave<span>.</span></a>
-
-            <button class="location" data-action="location">
-                <span class="pin">📍</span>
-                <span>
-                    <small>DELIVERING TO</small>
-                    <strong id="locationName">Agra, India</strong>
-                </span>
-            </button>
-
-            <div class="desktop-nav">
-                <a class="nav-link active" href="#home">Discover</a>
-                <a class="nav-link" href="#restaurants">Restaurants</a>
-                <button class="nav-link" data-action="offers">Offers</button>
-            </div>
-
-            <div class="nav-actions">
-
-                <button class="icon-btn" data-action="favorites" aria-label="Favourites">
-                    ♡
-                </button>
-
-                <button class="icon-btn" data-action="profile" aria-label="Profile">
-                    ♙
-                </button>
-
-                <button class="cart-button" data-action="cart">
-                    Bag <span id="cartCount">0</span>
-                </button>
-
-            </div>
-
-        </nav>
-    </header>
-
-    <main id="home" class="wrap">
-
-        <!-- Hero Section -->
-
-        <section class="hero">
-
-            <div class="hero-copy">
-
-                <div class="eyebrow">
-                    <span class="status-dot"></span> THE GOOD FOOD CLUB
-                </div>
-
-                <h1>
-                    Life tastes<br> better <em>with</em><br>
-                    <span>a little crave.</span>
-                </h1>
-
-                <p>
-                    From your favourite local kitchens to your doorstep. Big flavours, little wait, and every reason to treat yourself.
-                </p>
-
-                <form class="search-bar" id="searchForm">
-
-                    <span class="search-icon">⌕</span>
-
-                    <input type="search" id="search" placeholder="What are you craving today?" autocomplete="off" aria-label="Search food">
-
-                    <button type="submit">
-                        Find food ↗
-                    </button>
-
-                </form>
-
-                <div class="quick-search">
-                    <span>Popular:</span>
-                    <button data-query="Pizza">Pizza</button>
-                    <button data-query="Biryani">Biryani</button>
-                    <button data-query="Burger">Burger</button>
-                </div>
-
-                <div class="trust">
-                    <span><b>⚡</b> Fast delivery</span>
-                    <span><b>✳</b> Handpicked kitchens</span>
-                    <span><b>♡</b> Made for foodies</span>
-                </div>
-
-            </div>
-
-            <div class="hero-art">
-
-                <div class="hero-art-top">
-                    <span>THE DAILY SPECIAL</span>
-                    <span id="slideNumber">01 / 08</span>
-                </div>
-
-                <div class="orbit orbit-one"></div>
-                <div class="orbit orbit-two"></div>
-
-                <span class="sparkle sparkle-one">✳</span>
-                <span class="sparkle sparkle-two">✦</span>
-
-                <div id="heroImage" class="hero-image"></div>
-
-                <div class="hero-sticker">
-                    <span>FRESH &amp; TASTY</span>
-                    <b>100%</b>
-                    <span>GOOD MOOD</span>
-                </div>
-
-                <div class="hero-art-bottom">
-
-                    <div>
-                        <small>ON THE MENU TODAY</small>
-                        <h2 id="heroDish">The good slice.</h2>
-                        <p id="heroSub">
-                            A little cheesy. A lot irresistible.
-                        </p>
-                    </div>
-
-                    <button class="round-arrow" data-action="featured" aria-label="Explore featured food">
-                        ↗
-                    </button>
-
-                </div>
-
-                <div class="hero-dots" id="heroDots"></div>
-
-            </div>
-
-        </section>
-
-        <!-- Food Categories -->
-
-        <section class="section">
-
-            <div class="section-title">
-
-                <div>
-                    <div class="eyebrow">✳ THE CRAVING INDEX</div>
-                    <h2>What's your <em>mood?</em></h2>
-                </div>
-
-                <p>One mood. Endless possibilities.</p>
-
-            </div>
-
-            <div id="activeSearch"></div>
-            <div class="category-list" id="categoryList"></div>
-
-        </section>
-
-        <!-- Special Offer -->
-
-        <section class="offer-strip">
-
-            <div class="offer-symbol">✳</div>
-
-            <div class="offer-content">
-                <small>A LITTLE TREAT FROM US</small>
-                <h2>Good food. Better deals.</h2>
-                <p>Get 20% off your order, up to ₹100.</p>
-            </div>
-
-            <button class="coupon" data-action="coupon">
-                <small>USE CODE</small>
-                <strong>CRAVE20</strong>
-            </button>
-
-        </section>
-
-        <!-- Restaurants -->
-
-        <section class="section" id="restaurants">
-
-            <div class="section-title">
-
-                <div>
-                    <div class="eyebrow">
-                        ✳ THE NEIGHBOURHOOD EDIT
-                    </div>
-
-                    <h2>Local legends<span>.</span></h2>
-
-                    <p>
-                        Handpicked spots that make everyday meals extraordinary.
-                    </p>
-                </div>
-
-                <span class="results-counter" id="resultsCount"></span>
-
-            </div>
-
-            <div class="filter-bar">
-
-                <div class="filters">
-
-                    <button class="chip active" data-filter="all">
-                        All restaurants
-                    </button>
-
-                    <button class="chip" data-filter="fast">
-                        ⚡ Under 30 min
-                    </button>
-
-                    <button class="chip" data-filter="rating">
-                        ★ Top rated
-                    </button>
-
-                    <button class="chip" data-filter="veg">
-                        🟢 Pure veg
-                    </button>
-
-                    <button class="chip" data-filter="offers">
-                        % Offers
-                    </button>
-
-                </div>
-
-                <select id="sort" aria-label="Sort restaurants">
-                    <option value="default">Recommended</option>
-                    <option value="rating">Highest rated</option>
-                    <option value="fast">Fastest delivery</option>
-                    <option value="low">Price: Low to high</option>
-                    <option value="high">Price: High to low</option>
-                </select>
-
-            </div>
-
-            <div class="restaurant-grid" id="restaurantGrid"></div>
-
-        </section>
-
-        <!-- Bottom Banner -->
-
-        <section class="bottom-cta">
-
-            <div>
-                <div class="eyebrow">✳ GOOD FOOD. GOOD LIFE.</div>
-                <h2>Stay hungry.<br><em>Stay curious.</em></h2>
-                <p>Something delicious is always around the corner.</p>
-            </div>
-
-            <a href="#home" class="outline-light">
-                Explore more ↑
-            </a>
-
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-
-    <footer class="footer wrap">
-
-        <div>
-            <a href="#home" class="logo">crave<span>.</span></a>
-            <p>Good food. Good mood. Every day.</p>
-        </div>
-
-        <div class="footer-links">
-            <button data-action="about">Our story</button>
-            <button data-action="help">Help & support</button>
-            <button data-action="orders">Your orders</button>
-        </div>
-
-        <small>© 2026 Crave. All rights reserved.</small>
-
-        <!-- Deployment Information -->
-
-        <div class="deployment-info" aria-label="Deployment information">
-            <span>
-                Environment:
-                <strong id="deployEnvironment">LOCAL</strong>
-            </span>
-
-            <span>
-                Version:
-                <strong id="deployVersion">dev</strong>
-            </span>
-
-            <span>
-                Commit:
-                <strong id="deployCommit">-------</strong>
-            </span>
-        </div>
-
-    </footer>
-
-    <!-- Mobile Navigation -->
-
-    <nav class="mobile-nav">
-
-        <a href="#home">
-            <span>⌂</span> Explore
-        </a>
-
-        <button data-action="search">
-            <span>⌕</span>
-            Search
-        </button>
-
-        <button data-action="favorites">
-            <span>♡</span>
-            Saved
-        </button>
-
-        <button data-action="profile">
-            <span>♙</span>
-            Account
-        </button>
-
+  <div class="announcement"><span>✳</span> DEPARTMENT OF INFORMATION TECHNOLOGY <span class="announcement-divider">—</span> <a href="#updates">Explore department updates ↗</a></div>
+  <header class="header">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a href="#home" class="logo" aria-label="CRAVE homepage">crave<span>.</span></a>
+      <a class="location department-identity" href="#about"><span class="pin">⌘</span><span><small>ACADEMIC DEPARTMENT</small><strong>Information Technology</strong></span></a>
+      <div class="desktop-nav">
+        <a class="nav-link active" href="#home">Home</a>
+        <a class="nav-link" href="#about">About</a>
+        <a class="nav-link" href="#academics">Academics</a>
+        <a class="nav-link" href="#faculty">Faculty</a>
+        <a class="nav-link" href="#updates">Updates</a>
+      </div>
+      <div class="nav-actions">
+        <a class="icon-btn" href="#facilities" aria-label="Explore facilities">⌘</a>
+        <a class="cart-button department-contact" href="#contact">Get in touch ↗</a>
+      </div>
     </nav>
+  </header>
 
-    <!-- Floating Shopping Cart -->
+  <main id="home" class="wrap">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="status-dot"></span> LEARN. BUILD. INNOVATE.</div>
+        <h1 id="heroTitle">Ideas become<br><em>impact</em> here.<br><span>Welcome to IT.</span></h1>
+        <p>Explore a department where computing fundamentals, real-world projects and collaborative learning come together to shape tomorrow's technology professionals.</p>
+        <form class="search-bar" id="searchForm" role="search">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input type="search" id="search" placeholder="Search courses, labs, research..." autocomplete="off" aria-label="Search department opportunities">
+          <button type="submit">Explore ↗</button>
+        </form>
+        <div class="quick-search"><span>Explore:</span><button type="button" data-query="Programming">Programming</button><button type="button" data-query="AI">AI &amp; Data</button><button type="button" data-query="Cloud">Cloud</button></div>
+        <div class="trust"><span><b>✳</b> Practice-led learning</span><span><b>↗</b> Industry-ready skills</span><span><b>◇</b> Student innovation</span></div>
+      </div>
+      <div class="hero-art" aria-label="Featured department initiatives">
+        <div class="hero-art-top"><span>THE CRAVE CAMPUS EDIT</span><span id="slideNumber">01 / 04</span></div>
+        <div class="orbit orbit-1"></div><div class="orbit orbit-2"></div>
+        <span class="hero-spark s1">✳</span><span class="hero-spark s2">✦</span>
+        <div id="heroImage" class="hero-image" aria-hidden="true"></div>
+        <div class="hero-sticker"><span>THINK</span><b>IT</b><span>BUILD BETTER</span></div>
+        <div class="hero-art-bottom"><div><small id="heroKicker">DISCOVER YOUR PATH</small><h2 id="heroDish">Learn by doing.</h2><p id="heroSub">From foundations to breakthrough ideas.</p></div><a class="round-arrow" href="#academics" aria-label="Explore academics">↗</a></div>
+        <div class="hero-dots" id="heroDots" aria-label="Featured initiative slides"></div>
+      </div>
+    </section>
 
-    <button class="floating-cart" id="floatingCart" data-action="cart" hidden>
+    <section id="about" class="section" aria-labelledby="aboutTitle">
+      <div class="section-title"><div><div class="eyebrow">✳ WHO WE ARE</div><h2 id="aboutTitle">Curiosity meets <em>capability.</em></h2></div><p>A department built around strong fundamentals and an open mindset.</p></div>
+      <div class="intro-grid">
+        <article class="intro-card"><span class="intro-index">01 / OVERVIEW</span><h3>About the department</h3><p>The Department of Information Technology focuses on developing problem-solving ability through computing theory, software engineering, hands-on labs and collaborative projects.</p><a href="#academics" class="inline-link">Explore academics ↗</a></article>
+        <article class="intro-card"><span class="intro-index">02 / OUR VISION</span><h3>Technology with purpose</h3><p>To encourage adaptable professionals who approach emerging technologies with curiosity, responsibility and a commitment to positive impact.</p><a href="#facilities" class="inline-link">Explore facilities ↗</a></article>
+        <article class="intro-card"><span class="intro-index">03 / OUR MISSION</span><h3>Learn. Apply. Grow.</h3><p>Strengthen technical foundations, encourage practical experimentation and create opportunities for teamwork, research exploration and continuous learning.</p><a href="#faculty" class="inline-link">Explore expertise ↗</a></article>
+      </div>
+    </section>
 
-        <span>
-            <span id="floatingQty"></span>
-            <strong id="floatingTotal"></strong>
-        </span>
-        <strong>View bag ↗</strong>
+    <section class="section" id="academics" aria-labelledby="academicsTitle">
+      <div class="section-title"><div><div class="eyebrow">✳ THE LEARNING INDEX</div><h2 id="academicsTitle">Find your <em>direction.</em></h2></div><p>Explore core areas and opportunities in information technology.</p></div>
+      <div class="category-list department-categories" id="categoryList"></div>
+    </section>
 
-    </button>
+    <section class="offer-strip" id="updates" aria-labelledby="updatesTitle">
+      <div class="offer-symbol">✳</div>
+      <div class="offer-content"><small>DEPARTMENT NOTICEBOARD</small><h2 id="updatesTitle">What's happening at CRAVE?</h2><p>Explore academic activities, collaborative learning and student opportunities. Official dates and announcements will be published by the department.</p></div>
+      <a class="coupon notice-link" href="#opportunities"><small>EXPLORE</small><strong>UPDATES ↗</strong></a>
+    </section>
 
-    <!-- Dialog for Menu, Cart, Checkout and Account -->
+    <section class="section" id="opportunities" aria-labelledby="opportunitiesTitle">
+      <div class="section-title"><div><div class="eyebrow">✳ EXPLORE THE DEPARTMENT</div><h2 id="opportunitiesTitle">Beyond the <em>classroom.</em></h2><p>Academic pathways, hands-on spaces and student experiences in one place.</p></div><span class="results-counter" id="resultsCount"></span></div>
+      <div class="filter-bar"><div class="filters" id="filters" aria-label="Filter opportunities"><button class="chip active" data-filter="all">All areas</button><button class="chip" data-filter="academics">Academics</button><button class="chip" data-filter="research">Research</button><button class="chip" data-filter="facilities">Facilities</button><button class="chip" data-filter="students">Student life</button></div><select id="sort" aria-label="Sort opportunities"><option value="default">Featured first</option><option value="az">Name: A to Z</option><option value="za">Name: Z to A</option></select></div>
+      <div class="restaurant-grid department-grid" id="restaurantGrid"></div>
+    </section>
 
-    <div id="overlay" class="overlay" hidden></div>
+    <section id="faculty" class="section" aria-labelledby="facultyTitle">
+      <div class="section-title"><div><div class="eyebrow">✳ PEOPLE &amp; EXPERTISE</div><h2 id="facultyTitle">Guided by <em>knowledge.</em></h2></div><p>Explore the areas in which faculty mentorship supports learning.</p></div>
+      <div class="faculty-grid">
+        <article class="faculty-tile"><span class="faculty-icon">{ }</span><h3>Software &amp; Systems</h3><p>Programming, data structures, software engineering and system design.</p></article>
+        <article class="faculty-tile"><span class="faculty-icon">◎</span><h3>AI &amp; Data</h3><p>Machine learning, data analytics and responsible intelligent systems.</p></article>
+        <article class="faculty-tile"><span class="faculty-icon">⌘</span><h3>Networks &amp; Security</h3><p>Computer networks, cloud fundamentals and cybersecurity practices.</p></article>
+      </div>
+      <p class="section-note">Faculty names and official profiles can be added after verification with department records.</p>
+    </section>
 
-    <div id="panel" class="panel" hidden>
-        <div id="panelContent"></div>
-    </div>
+    <section id="facilities" class="section" aria-labelledby="facilitiesTitle">
+      <div class="section-title"><div><div class="eyebrow">✳ BUILT FOR EXPLORATION</div><h2 id="facilitiesTitle">Spaces to <em>experiment.</em></h2></div><p>Learning goes further when ideas meet the right tools.</p></div>
+      <div class="facility-grid">
+        <div class="facility-item"><span>01</span><h3>Programming labs</h3><p>Practice problem-solving and develop software projects in an applied environment.</p></div>
+        <div class="facility-item"><span>02</span><h3>Project collaboration</h3><p>Build, test and present solutions through team-based practical work.</p></div>
+        <div class="facility-item"><span>03</span><h3>Emerging technology</h3><p>Explore current topics in cloud, cybersecurity, data and automation.</p></div>
+        <div class="facility-item"><span>04</span><h3>Career preparation</h3><p>Develop communication, portfolios and interview-focused technical skills.</p></div>
+      </div>
+    </section>
 
-    <!-- Notifications -->
+    <section class="bottom-cta" id="contact"><div><div class="eyebrow">✳ YOUR NEXT CHAPTER STARTS HERE</div><h2>Stay curious.<br><em>Keep building.</em></h2><p>Discover learning, research exploration and opportunities with the Department of Information Technology.</p></div><a href="#home" class="outline-light">Back to top ↑</a></section>
+  </main>
 
-    <div id="toast" class="toast" role="status"></div>
-
-    <!-- JavaScript Connection -->
-
-    <script type="module" src="./script.js"></script>
-    <script type="module" src="./deployment-info.js"></script>
-
+  <footer class="footer wrap"><div><a href="#home" class="logo">crave<span>.</span></a><p>Department of Information Technology</p><p>Learning • Innovation • Impact</p></div><div class="footer-links"><a href="#about">About</a><a href="#academics">Academics</a><a href="#faculty">Faculty</a><a href="#contact">Contact</a></div><small>© 2026 CRAVE. Department website demo.</small>
+    <div class="deployment-info" aria-label="Deployment information"><span>Environment: <strong id="deployEnvironment">LOCAL</strong></span><span>Version: <strong id="deployVersion">dev</strong></span><span>Commit: <strong id="deployCommit">-------</strong></span></div>
+  </footer>
+  <nav class="mobile-nav" aria-label="Mobile navigation"><a href="#home"><span>⌂</span>Home</a><a href="#academics"><span>⌕</span>Academics</a><a href="#opportunities"><span>◇</span>Explore</a><a href="#contact"><span>↗</span>Contact</a></nav>
+  <div id="overlay" class="overlay" hidden></div><aside id="panel" class="panel" role="dialog" aria-modal="true" aria-label="Department information" hidden><div id="panelContent"></div></aside><div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./script.js"></script><script type="module" src="./deployment-info.js"></script>
 </body>
-
 </html>
