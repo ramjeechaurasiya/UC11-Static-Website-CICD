@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -286,6 +287,25 @@
 
         <small>© 2026 Crave. All rights reserved.</small>
 
+        <!-- Deployment Information -->
+
+        <div class="deployment-info" aria-label="Deployment information">
+            <span>
+                Environment:
+                <strong id="deployEnvironment">LOCAL</strong>
+            </span>
+
+            <span>
+                Version:
+                <strong id="deployVersion">dev</strong>
+            </span>
+
+            <span>
+                Commit:
+                <strong id="deployCommit">-------</strong>
+            </span>
+        </div>
+
     </footer>
 
     <!-- Mobile Navigation -->
@@ -339,7 +359,9 @@
 
     <!-- JavaScript Connection -->
 
-  <script type="module" src="./script.js"></script>
+    <script type="module" src="./script.js"></script>
+    <script type="module" src="./deployment-info.js"></script>
+
 </body>
 
 </html>
