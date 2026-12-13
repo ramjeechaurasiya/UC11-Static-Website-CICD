@@ -1,7 +1,7 @@
 # UC11 — CRAVE Static Website Multi-Environment CI/CD
 ## Comprehensive Technical Project Documentation and Architecture Report
 
-**Version:** 1.1 — 13 December 2026 (private S3 migration verified)
+**Version:** 1.2 — 13 December 2026 (private S3 verified; Jenkins EC2 retired)
 **Project type:** Cloud / DevOps / Infrastructure as Code / Static Website Delivery
 **Academic use case:** UC11 — Static Website CI/CD with S3, CloudFront and Multi-Environment
 **Project brand:** CRAVE — Department of Information Technology
@@ -254,7 +254,7 @@ flowchart LR
 
 ## 4.10 Terraform
 
-**Responsibility:** Manage AWS services as versioned configuration, detect drift and produce human-readable plans. Terraform refresh confirmed CodePipeline/CodeBuild/S3/IAM and legacy Jenkins-managed resources. `terraform validate` succeeded; an IAM policy expansion was applied with no later differences reported.
+**Responsibility:** Manage AWS services as versioned configuration, detect drift and produce human-readable plans. Terraform refresh confirmed CodePipeline, CodeBuild, private S3 and IAM. Jenkins resources were subsequently removed by a controlled Terraform plan/apply. After retirement, `terraform validate` succeeded and `terraform plan` returned **No changes**.
 
 **Why needed:** Repeatability, shared review, safer planning and audit trail. Do not change S3 ACL/bucket policies in AWS console and forget to update Terraform.
 
@@ -264,7 +264,7 @@ flowchart LR
 
 ## 4.12 Jenkins + EC2: earlier fallback
 
-An EC2-hosted Jenkins path was explored during the initial CodeBuild quota obstacle. The current successful primary workflow uses CodePipeline-managed CodeBuild jobs, not Jenkins as a custom pipeline action. Terraform still tracks a Jenkins EC2 instance, instance profile, IAM role and security group. Treat them as **legacy experiment infrastructure**; confirm whether needed before any Terraform-approved retirement. EC2 can incur costs while running.
+An EC2-hosted Jenkins path was explored during the initial CodeBuild quota obstacle. Once the CodeBuild quota was raised and the main pipeline succeeded, Jenkins was no longer used for releases. **Retirement completed on 13 December 2026:** Terraform plan showed `0 to add, 0 to change, 8 to destroy`, confined to the Jenkins EC2 instance, security group, instance profile, IAM role, two role policies and two IAM policy attachments. The instance `i-04354b4f91888a0df` (`t3.small`) was verified `terminated` by AWS CLI. A subsequent `terraform validate` succeeded and `terraform plan` returned **No changes**. Four obsolete Jenkins Terraform files were removed from the working repository and pushed in commit `5482056`. The instance root EBS volume had `delete_on_termination = true`; an independent check for residual cost-producing resources is not yet recorded. The original Jenkins jobs are no longer available on this retired instance.
 
 ## 4.13 CloudFront — requested but not used
 
@@ -413,7 +413,7 @@ A GitHub push of commit `9771d82` was reported before this successful state. Use
 **Observation:** Regional CodeBuild compute quota initially blocked progress.
 **Attempt:** Jenkins EC2 fallback and an attempted custom CodePipeline/Jenkins integration.
 **Resolution:** AWS quota increase for `BUILD_GENERAL1_SMALL` was approved; the team returned to managed CodeBuild.
-**Current effect:** Pipeline succeeds; previous Jenkins assets remain but are not part of the main release path.
+**Current effect:** CodeBuild remains the active deployment engine. Jenkins EC2 and its Terraform-managed supporting IAM/network resources have since been retired; the separate AWS infrastructure is no longer used for deployments.
 
 ## 6.3 Cloudflare authentication (resolved)
 
@@ -490,7 +490,7 @@ Earlier public pages reported `Environment: LOCAL`, `Version: dev`, `Commit: ---
 - Direct S3 website endpoints no longer form a public bypass; Cloudflare Pages is the public HTTPS delivery route.
 - Single CodeBuild role can deploy to both environment buckets.
 - No reported explicit S3 website-bucket versioning / object-lock rollback design.
-- Legacy Jenkins EC2 may accrue charges and represent attack surface; no change recommended without reviewing dependencies and Terraform state.
+- Legacy Jenkins EC2 has been terminated and removed from Terraform-managed active infrastructure; residual unattached storage or other billable assets have not been independently audited.
 
 ## 8.3 Completed S3 privacy migration and verification
 
@@ -533,11 +533,10 @@ Select-String -Path .\dist\index.html -Pattern "Department of Information Techno
 ```powershell
 cd D:\UC11-Static-Website-CICD\terraform\cicd
 $env:AWS_PROFILE = "uc11-new"
-$myIP = (Invoke-RestMethod "https://api.ipify.org").Trim()
 terraform init
 terraform fmt -check
 terraform validate
-terraform plan -var="jenkins_admin_cidr=$myIP/32"
+terraform plan
 ```
 
 Apply only after checking the planned actions. With resources already managed remotely, never casually reconfigure the Terraform backend.
@@ -615,7 +614,7 @@ The effective accessibility depends on more than just the four Block Public Acce
 | Manual approval delay | Pending pipeline execution until action approved | Define reviewer and release procedure |
 | Cloudflare token exposure | Unauthorized site deployments | SSM SecureString, IAM scope, token rotation |
 | Broad CodeBuild role | Staging job can access production S3 if role shared | Separate roles and finer IAM scopes |
-| Forgotten Jenkins EC2 | Financial cost / security exposure | Cost monitor, plan retirement through Terraform if unused |
+| Residual charges after Jenkins retirement | Extra AWS assets could remain after instance termination | Check billing, EBS volumes/snapshots, unused network resources and audit reports; Jenkins EC2 itself was terminated |
 | No custom domain | Only `pages.dev` site names | Optional DNS/custom domain phase |
 | No performance measurement | Global-speed claim unquantified | Capture real Lighthouse/CDN latency data rather than assuming benchmark |
 
@@ -665,7 +664,7 @@ This report is the repository-facing technical reference; personal study notes a
 
 **Priority C — original UC11 compliance if AWS access becomes available:** Build separate private S3 REST origins, CloudFront OAC + bucket-policy restriction, ACM custom-domain certificate in `us-east-1`, CloudFront viewer HTTPS, per-environment distributions and invalidations in the pipeline. Migrate DNS/URLs after verification. This plan remains conditional on account restrictions being lifted.
 
-**Priority D — operations:** Budget alerts, minimize legacy EC2 cost, controlled decommissioning of unused Jenkins resources, structured incident response runbook, CDN performance measurements.
+**Priority D — operations:** Jenkins EC2 retirement is complete; audit any residual AWS charges, configure budget alerts, improve incident response runbooks, and measure CDN performance.
 
 ---
 
@@ -687,3 +686,14 @@ This report is the repository-facing technical reference; personal study notes a
 ## Final statement
 
 **UC11 CRAVE is an operational automated CI/CD project delivering an IT Department static website to separate Cloudflare Pages and private Amazon S3 staging/production environments with AWS CodePipeline/CodeBuild and Terraform. S3 public access was restricted and direct website hosting disabled. It is not a complete CloudFront/OAC/ACM implementation.** The missing requirements, their account-related cause, the effect on architecture and a future correction path are explicitly documented.
+
+## Appendix — Jenkins retirement audit trail (13 December 2026)
+
+- **Original reason:** Jenkins on EC2 was a fallback when CodeBuild capacity was unavailable. That quota issue was later resolved.
+- **Cleanup plan:** `terraform validate` succeeded; `terraform plan` proposed `0 to add, 0 to change, 8 to destroy`, all Jenkins-specific. No CodePipeline, CodeBuild or S3 bucket change was included in the observed plan.
+- **Destroyed resources:** Jenkins EC2 `i-04354b4f91888a0df`, security group, IAM instance profile, Jenkins IAM role, two inline role policies and two policy attachments. Terraform-managed resources only; do not infer that every manually created AWS resource has been audited.
+- **AWS confirmation:** `aws ec2 describe-instances` returned `terminated` for the Jenkins EC2 ID.
+- **Post-cleanup convergence:** `terraform validate` reported valid and `terraform plan` reported `No changes. Your infrastructure matches the configuration.`
+- **Repository cleanup:** Removed `terraform/cicd/jenkins-codepipeline-iam.tf`, `jenkins-ec2.tf`, `jenkins-production-iam.tf`, `jenkins-s3-iam.tf`. Commit `5482056` was successfully pushed to `main`.
+- **Data/cost note:** Jenkins job/configuration data may no longer be available because the root EBS disk was configured to delete on termination. EC2 compute cost stops upon termination, while other standalone AWS resources—if any—must be checked separately.
+- **Verification boundary:** The previously verified complete pipeline execution for documentation commit `bf3d701` is `fe7a21d3-4611-42b8-aca8-22e43eda83e9` (Succeeded). The latest Jenkins-retirement commit `5482056` has **not** been independently matched to a completed pipeline execution in the provided outputs.

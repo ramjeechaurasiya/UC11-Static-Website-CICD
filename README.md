@@ -3,7 +3,7 @@
 > **Project:** UC11 — Static Website CI/CD with S3, CloudFront and Multi-Environment
 > **Implementation:** AWS CodePipeline + CodeBuild + Terraform + Amazon S3 + Cloudflare Pages
 > **Status:** Working alternative implementation; **not a 100% implementation of the CloudFront-specific UC11 specification**.
-> **Audit snapshot:** 13 December 2026 (IST); based on actual user-provided AWS CLI output, successful pipeline execution and reviewed repository files.
+> **Audit snapshot:** 13 December 2026 (IST); updated after private S3 migration and a successful post-migration pipeline execution.
 > **Repository:** https://github.com/ramjeechaurasiya/UC11-Static-Website-CICD
 
 ## Contents
@@ -37,9 +37,9 @@ The given UC11 specification explicitly requests **private Amazon S3 origins beh
 | Target | Staging | Production | Usage |
 |---|---|---|---|
 | **Cloudflare Pages (public HTTPS)** | https://uc11-crave-staging.pages.dev/ | https://uc11-crave-production.pages.dev/ | Public website delivered through Cloudflare |
-| **Amazon S3 static website (HTTP)** | http://uc11-crave-staging-542701343980.s3-website.ap-south-1.amazonaws.com | http://uc11-crave-production-542701343980.s3-website.ap-south-1.amazonaws.com | Separately deployed S3 website copies; **only while public website hosting remains enabled** |
+| **Amazon S3 (private deployment copies)** | `uc11-crave-staging-542701343980` | `uc11-crave-production-542701343980` | Private object storage; not directly browsable as public websites |
 
-**As verified on 13 December 2026:** both S3 buckets were configured with public-read website policies and did **not** satisfy private-origin requirements. A plan to make them private was discussed, **but no private conversion is verified as applied**. If private S3 is implemented later, the direct HTTP S3 website URLs will stop serving public traffic; the Cloudflare Pages URLs can continue to serve their already-deployed content.
+**Private S3 migration verified on 13 December 2026:** Terraform applied successfully (`0 added, 3 changed, 4 destroyed`): two public-read bucket policies and two website hosting configurations were removed; all four Block Public Access settings are now `true` on **both** buckets. AWS `get-bucket-policy` returned `NoSuchBucketPolicy` for both. A subsequent CodePipeline state check showed all five stages `Succeeded` after commit `af69f8c`; an execution ID / exact source revision should be captured for strict execution-to-commit traceability. Cloudflare Pages public URLs remain independent of these buckets.
 
 Repository: https://github.com/ramjeechaurasiya/UC11-Static-Website-CICD
 
@@ -54,12 +54,12 @@ flowchart TD
     B --> A[Compiled Vite dist artifact in pipeline artifact storage]
     A --> ST[AWS CodeBuild: Cloudflare_Staging]
     ST --> CSP[Cloudflare Pages: Staging HTTPS/CDN]
-    ST --> S3S[Amazon S3: Staging website copy]
+    ST --> S3S[Amazon S3: Private staging copy]
     ST --> G{Manual production approval}
     G -->|Approved| PR[AWS CodeBuild: Cloudflare_Production]
     G -->|Rejected| STOP[No production deployment]
     PR --> CPP[Cloudflare Pages: Production HTTPS/CDN]
-    PR --> S3P[Amazon S3: Production website copy]
+    PR --> S3P[Amazon S3: Private production copy]
     T[Terraform / AWS IAM / SSM Parameter Store] -. provisions and authorizes .-> CC
     T -. provisions and authorizes .-> B
     T -. provisions and authorizes .-> ST
@@ -83,7 +83,8 @@ The staging action consumes the compiled `BuildArtifact`; the production CodeBui
 | Separate staging and production | Implemented | Separate Cloudflare Pages projects and separate S3 buckets |
 | Manual approval before production | Implemented | CodePipeline `Manual_Approval` stage |
 | Terraform-defined AWS infrastructure | Implemented for existing AWS stack | `terraform/cicd/`; `terraform plan` / `apply` previously successful |
-| S3 private behind CloudFront OAC | **Not implemented** | Website buckets have public website policies; CloudFront distribution unavailable |
+| Private S3 storage | **Implemented (independent copies)** | Both buckets block public access; public policies and website configurations removed |
+| Private S3 behind CloudFront OAC | **Not implemented** | CloudFront distribution/OAC unavailable; private S3 is **not** the Cloudflare origin |
 | HTTPS using AWS ACM for CloudFront | **Not implemented** | Cloudflare provides HTTPS; no ACM certificate found in the checked `us-east-1` list |
 | CloudFront cache invalidation | **Not implemented** | No distribution or invalidation step exists |
 | README / architecture documentation | This document + companion files | Accurate current-state explanation |
@@ -113,14 +114,14 @@ OAC requires a **regular S3 REST bucket origin**, not the S3 static website endp
 | AWS CodePipeline | Multi-stage automated workflow and manual approvals | Source → Build → Staging → Approval → Production |
 | AWS CodeBuild | Build and deployment jobs | Node 22, npm, Vite, Wrangler, AWS CLI sync |
 | Amazon S3 (website buckets) | Separate copy per environment | Stores built static files; currently independent of Cloudflare serving |
-| Amazon S3 (artifact bucket) | CodePipeline artifact exchange | Stores pipeline artifacts, distinct from public website buckets |
+| Amazon S3 (artifact bucket) | CodePipeline artifact exchange | Stores pipeline artifacts, distinct from private environment buckets |
 | AWS IAM | Least-privilege AWS permissions | CodeBuild roles for artifacts, S3 deployment, SSM parameter access |
 | AWS Systems Manager Parameter Store | Avoid storing Cloudflare credentials in Git | Holds Cloudflare API token and account ID |
 | Cloudflare Pages | HTTPS, worldwide edge distribution and website hosting | Public staging/production URLs |
 | Cloudflare Wrangler CLI | Automated publishing | Deploys assets from CodeBuild to Cloudflare Pages |
 | Terraform | Reproducible infrastructure-as-code | Provisions/maintains AWS infrastructure |
 | AWS CloudWatch Logs | Build/deployment diagnostics | Logs for CodeBuild executions |
-| Jenkins + EC2 (earlier experiment) | Previous fallback explored during CodeBuild quota obstacle | Not the current successful CodePipeline deployment path |
+| Jenkins + EC2 (retired fallback) | Temporary experiment during the earlier CodeBuild quota obstacle | **Retired:** EC2 `i-04354b4f91888a0df` verified `terminated`; Jenkins Terraform resources removed; CodeBuild is the active deployment engine |
 | CloudFront / OAC / ACM / CloudFront invalidation | Required by original UC11 | **Not implemented**, due to CloudFront account restriction and architecture switch |
 
 ## 6. CI/CD stages and approval gate
@@ -151,13 +152,11 @@ Commit pushed for the S3 integration: `9771d82` — `Automate S3 deployments for
 UC11-Static-Website-CICD/
 ├── frontend/                 # CRAVE website (Vite-based static application)
 ├── terraform/
-│   └── cicd/                 # AWS IaC: IAM, S3, CodeBuild, CodePipeline, EC2/Jenkins experiments
+│   └── cicd/                 # AWS IaC: IAM, private S3, CodeBuild, CodePipeline
 ├── docs/                     # Supporting documentation
-├── scripts/                  # Helper scripts
 ├── buildspec-build.yml       # Build and artifact publication
 ├── buildspec-staging.yml     # Cloudflare Pages + S3 staging deployment
 ├── buildspec-production.yml  # Cloudflare Pages + S3 production deployment
-├── Jenkinsfile               # Legacy Jenkins experiment; not the primary deployment mechanism
 ├── CI-CD-VERIFICATION.md     # Existing project evidence notes
 └── README.md                 # Repository guide (replace with this updated document)
 ```
@@ -199,8 +198,8 @@ CodePipeline:         uc11-crave-cicd-pipeline
 CodeBuild build:      uc11-build
 CodeBuild staging:    uc11-deploy-staging
 CodeBuild production: uc11-deploy-production
-S3 staging:           uc11-crave-staging-542701343980
-S3 production:        uc11-crave-production-542701343980
+Private S3 staging:   uc11-crave-staging-542701343980
+Private S3 prod:      uc11-crave-production-542701343980
 S3 artifacts:         uc11-cicd-artifacts-542701343980-ap-south-1
 ```
 
@@ -209,38 +208,34 @@ Infrastructure operations (perform only with authorized AWS access):
 ```powershell
 cd D:\UC11-Static-Website-CICD\terraform\cicd
 $env:AWS_PROFILE = "uc11-new"
-$myIP = (Invoke-RestMethod "https://api.ipify.org").Trim()
 terraform init
 terraform fmt -check
 terraform validate
-terraform plan -var="jenkins_admin_cidr=$myIP/32"
+terraform plan
 ```
 
-**Never apply a plan without reviewing all changes.** Existing Terraform also manages legacy Jenkins EC2 and its security group. Avoid unexpected resource replacements, deletions and broad public access. State backend configuration is maintained separately; do not publish credentials or `.tfstate` files.
+**Never apply a plan without reviewing all changes.** Jenkins EC2, related IAM attachments/policies, instance profile and security group were retired through Terraform; no Jenkins input variable is required for the active `terraform/cicd` root. Avoid unexpected resource replacements, deletions and broad public access. Do not publish credentials or `.tfstate` files.
 
-### Current S3 privacy state and optional hardening
+### Current S3 privacy state (verified)
 
-On 13 December 2026, actual output for both website buckets showed:
+On 13 December 2026, Terraform changes were applied and AWS CLI verification showed **both environment buckets** configured with:
 
 ```json
 {
   "BlockPublicAcls": true,
   "IgnorePublicAcls": true,
-  "BlockPublicPolicy": false,
-  "RestrictPublicBuckets": false
+  "BlockPublicPolicy": true,
+  "RestrictPublicBuckets": true
 }
 ```
 
-S3 Terraform state also contained public-read website policies. This is **not a private S3 origin**. To make the buckets private in a future separately reviewed change:
+- Terraform removed both public-read bucket policies and both S3 website hosting configurations.
+- AWS `get-bucket-policy` returned `NoSuchBucketPolicy` for staging and production.
+- Bucket resources and website files were preserved; CodeBuild's authenticated IAM access remains available.
+- Public browser traffic goes to **Cloudflare Pages**. The old direct HTTP S3 website URLs are retired.
+- A pipeline state check after Git commit `af69f8c` reported Source, Build, Deploy_Staging, Manual_Approval and Deploy_Production as `Succeeded`. For rigorous auditing, capture the corresponding execution ID and revision hash.
 
-- Change all four S3 Block Public Access settings to `true`.
-- Remove Terraform-managed public-read website bucket policy resources.
-- Remove website hosting configurations and update references/outputs, if public S3 hosting is being retired.
-- Preserve the buckets and their object data, as well as the CodeBuild IAM deployment permissions.
-- Confirm CodeBuild can still `PutObject`, `ListBucket` and `DeleteObject` as required.
-- Expect anonymous S3 website access to fail; Cloudflare Pages content remains separately hosted.
-
-**The private conversion was discussed but has not been verified as completed.** Do not mark it as done in submissions without a new audit.
+**Security boundary:** these are private deployment-storage copies, **not private S3 origins behind CloudFront OAC**. CloudFront remains unavailable, and changing S3 content manually does not synchronize Cloudflare Pages.
 
 ## 10. CI/CD configuration
 
@@ -278,11 +273,11 @@ Use a real Git commit to trigger the pipeline; direct manual S3 edits are **not*
 - **Credentials:** Cloudflare token/account ID supplied via SSM parameters, not committed to Git.
 - **Permissions:** CodeBuild role has designated S3 website deployment access; CodePipeline artifact access is separate.
 - **Approval:** a manual gate prevents production execution before explicit approval.
-- **S3 privacy:** current website buckets were **publicly readable** at last audit; private conversion remains future work.
+- **S3 privacy:** both website storage buckets now block all public access; public-read policies and website hosting were removed and verified by AWS CLI.
 - **Cloudflare:** HTTPS termination and static site distribution provided by Cloudflare Pages; not ACM.
 - **No AWS OAC:** no CloudFront origin authentication is in place.
 - **Operational risk:** sequential multi-provider deploys are not atomic; lack of an explicit rollback mechanism.
-- **Costs:** S3 storage/requests, CodePipeline/CodeBuild, CloudWatch logs, Terraform-managed legacy EC2 and related resources can incur AWS charges; check billing and stop/remove unused resources through planned changes, not ad-hoc console deletion.
+- **Costs:** S3 storage/requests, CodePipeline/CodeBuild and CloudWatch logs can incur AWS charges. The legacy Jenkins EC2 was verified terminated; confirm there are no separately retained billable resources. Review AWS billing.
 
 ## 12. Verification and demonstration
 
@@ -331,9 +326,9 @@ To check actual content, download a safe temporary copy and search for `Departme
 
 **E. Why is S3 not the live CDN origin?** Cloudflare Pages stores its own deployed assets; S3 receives a separate copy via `aws s3 sync`. S3 updates don't auto-update Pages; GitHub pipeline execution deploys to both.
 
-**F. What happens if S3 is made private?** Public S3 website links stop working, but Cloudflare Pages websites can continue to serve their own stored files. CodeBuild needs IAM permission to keep deploying into private S3.
+**F. What happened when S3 was made private?** The S3 website endpoints were retired; Cloudflare Pages continues to serve its independent content. CodeBuild retains IAM permission to deploy into private S3 buckets.
 
-**G. What is incomplete?** Original UC11 CloudFront/OAC/ACM/invalidation requirements, verified private S3 website origins, measured worldwide performance, and proof of artifact parity/atomic rollback.
+**G. What is incomplete?** Original UC11 CloudFront/OAC/ACM/invalidation requirements, a **CloudFront-attached private S3 origin**, measured worldwide performance, and proof of artifact parity/atomic rollback.
 
 **H. What can be improved later?** Resolve AWS CloudFront account restriction and migrate to private S3 + CloudFront OAC + ACM + invalidation; or retain the alternative with explicit academic sign-off. Add build artifact immutability, hash comparison, smoke tests, environment metadata display, safer coordinated rollbacks and budget alarms.
 
@@ -350,13 +345,12 @@ To check actual content, download a safe temporary copy and search for `Departme
 | S3 updated but Cloudflare unchanged | No Pages deployment; S3 is **not** the Pages origin |
 | Website footer says LOCAL/dev | Frontend might not read injected `VITE_*` variables |
 | Website S3 URL fails after hardening | Expected if public S3 website access has been disabled |
-| `terraform plan` shows Jenkins security group IP change | Admin public IP changed; review it explicitly |
+| `terraform plan` references Jenkins after retirement | Check that the correct Terraform working directory/state is used and that obsolete Jenkins definitions were removed |
 | CloudFront creation blocked | AWS account verification restriction; Cloudflare workaround does not remove this restriction |
 
 ## 15. Documentation and references
 
 - [Full technical report](docs/UC11-TECHNICAL-DOCUMENTATION.md)
-- [Hinglish learning guide + complete Q&A](docs/UC11-HINGLISH-COMPLETE-GUIDE.md)
 - [AWS: Restrict access to an S3 origin with CloudFront OAC](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html)
 - [AWS: Amazon CloudFront origin settings](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/DownloadDistValuesOrigin.html)
 - [AWS CodePipeline documentation](https://docs.aws.amazon.com/codepipeline/)
@@ -368,3 +362,7 @@ To check actual content, download a safe temporary copy and search for `Departme
 ---
 
 **Project conclusion:** CRAVE demonstrates an automated, approval-gated, multi-environment deployment to Cloudflare Pages and Amazon S3 using AWS CodePipeline, CodeBuild and Terraform. It is a **Cloudflare-based implementation alternative**, not a fully compliant realization of the original private S3–CloudFront OAC–ACM architecture.
+
+## Jenkins retirement evidence (13 December 2026)
+
+The temporary Jenkins/EC2 fallback was removed after AWS CodeBuild became operational. Terraform proposed only Jenkins-related removals (`0 to add, 0 to change, 8 to destroy`). The EC2 instance `i-04354b4f91888a0df` was verified **terminated** through `aws ec2 describe-instances`; a subsequent `terraform validate` succeeded and `terraform plan` reported **No changes**. The four Jenkins-specific Terraform files were deleted from the active repository, committed as `5482056` (`Remove retired Jenkins infrastructure configuration`) and pushed to `main`. Terraform state and working AWS CodePipeline/CodeBuild/private S3 components remained consistent. The old Jenkins configuration is retained only in a local external backup folder, not in the GitHub repository. The root EBS volume was configured with `delete_on_termination = true`; no additional standalone-resource billing audit has been provided. The separate pipeline run for `5482056` must be verified before claiming this exact commit was deployed.
